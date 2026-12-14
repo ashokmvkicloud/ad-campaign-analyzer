@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Social Media Ad Campaign Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Shared tokens */
+      --positive: #198038;
+      --warning: #b28600;
+      --focus: #0f62fe;
+
+      /* Type scale (Dashboard) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Page layout */
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Header */
+    .app-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .title-block h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.15;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .title-block h1 strong { font-weight: 600; }
+    .title-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 0;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+
+    /* Buttons (Carbon: square, 40px when paired with inputs, 44px touch target) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding-right: var(--space-xl);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding: var(--space-sm) var(--space-sm);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Main Workspace Grid: Sidebar + Main Content */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Sidebar Filters */
+    .filter-sidebar {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-top: var(--indicator);
+    }
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .sidebar-header h2 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+    }
+    .filter-group {
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .filter-group:last-of-type {
+      border-bottom: none;
+      margin-bottom: var(--space-sm);
+    }
+    .filter-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-sm);
+    }
+    .filter-mini-actions {
+      display: flex;
+      gap: var(--space-xs);
+    }
+    .link-action {
+      background: none;
+      border: none;
+      padding: var(--space-xs);
+      min-height: 28px;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .link-action:hover {
+      text-decoration: underline;
+    }
+
+    /* Inputs */
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .field-item label {
+      display: block;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .carbon-input,
+    .carbon-select {
+      width: 100%;
+      height: 44px;
+      background: var(--background);
+      color: var(--on-surface);
+      border: none;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .carbon-input:hover,
+    .carbon-select:hover {
+      background: var(--surface-container-high);
+    }
+
+    /* Checkboxes */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-xs);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .check-item:hover {
+      background: var(--surface-container-high);
+    }
+    .check-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+    .check-label-text {
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .check-count {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .channel-swatch {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .swatch-facebook { background: var(--data-1); }
+    .swatch-instagram { background: var(--data-2); }
+    .swatch-pinterest { background: var(--data-3); }
+    .swatch-twitter { background: var(--data-4); }
+
+    .methodology-note {
+      background: var(--surface-container-high);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      margin-top: var(--space-md);
+      line-height: 1.45;
+    }
+    .methodology-note strong {
+      font-weight: 600;
+    }
+
+    /* Mobile filter toggle (hidden on desktop) */
+    .mobile-filter-toggle {
+      display: none;
+      width: 100%;
+      margin-bottom: var(--space-md);
+    }
+
+    /* Main Content & Tabs */
+    .main-stage {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--outline-variant);
+      gap: var(--space-sm);
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      margin-bottom: -1px;
+      transition: color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: panelFade var(--dur-short) var(--ease-out);
+    }
+    .tab-panel.is-active {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .section-head h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .section-head h2 strong { font-weight: 600; }
+
+    /* KPI Tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.is-headline {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-xs) 0;
+    }
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Panels & Charts */
+    .panel-layer {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .panel-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .panel-subtitle {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 0;
+    }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      height: 360px;
+      background: var(--background);
+      padding: var(--space-md);
+    }
+    .chart-wrap-compact {
+      min-height: 310px;
+      height: 310px;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Segmented toggle buttons (Metric / Granularity) */
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .seg-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .seg-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Breakdown mini-bars (Overview secondary) */
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .breakdown-row {
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr) 110px;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-xs) 0;
+      border-bottom: var(--rule);
+    }
+    .breakdown-row:last-child { border-bottom: none; }
+    .breakdown-bar-track {
+      height: 10px;
+      background: var(--surface-container-high);
+      position: relative;
+    }
+    .breakdown-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Platform Scorecard Strip */
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .platform-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--data-context);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .platform-card[data-channel="Facebook"] { border-left-color: var(--data-1); }
+    .platform-card[data-channel="Instagram"] { border-left-color: var(--data-2); }
+    .platform-card[data-channel="Pinterest"] { border-left-color: var(--data-3); }
+    .platform-card[data-channel="Twitter"] { border-left-color: var(--data-4); }
+    .platform-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .platform-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .platform-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+    }
+    .platform-stat-val {
+      font-family: var(--font-label);
+      font-size: 1.0625rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    /* Table Controls & Carbon Table */
+    .table-toolbar {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(200px, 2fr) minmax(180px, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    table.carbon-table thead th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      cursor: pointer;
+      user-select: none;
+      border-bottom: var(--rule);
+    }
+    table.carbon-table thead th:hover {
+      background: var(--outline-variant);
+    }
+    table.carbon-table th.num,
+    table.carbon-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    table.carbon-table tbody tr {
+      border-bottom: var(--rule);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    table.carbon-table tbody tr:hover {
+      background: var(--surface-container-high);
+    }
+    table.carbon-table tbody tr.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    table.carbon-table td {
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+    }
+    .sort-indicator {
+      display: inline-block;
+      margin-left: var(--space-xs);
+      font-size: 0.7rem;
+    }
+
+    /* Campaign Inspector Strip */
+    .inspector-strip {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .roi-badge {
+      display: inline-block;
+      padding: 0.125rem var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+    .roi-high { color: var(--tertiary); font-weight: 600; }
+    .roi-low { color: var(--error); }
+
+    /* Empty State (Friendly) */
+    .empty-state {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-xl) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .empty-state-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-surface);
+    }
+    .empty-state h3 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+    }
+    .empty-state p {
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+    }
+
+    /* Footer */
+    .app-footer {
+      margin-top: var(--space-xl);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .mobile-filter-toggle {
+        display: inline-flex;
+      }
+      .filter-sidebar.is-collapsed {
+        display: none;
+      }
+      .table-toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-md);
+      }
+      .chart-wrap {
+        min-height: 290px;
+        height: 290px;
+        padding: var(--space-sm);
+      }
+      .breakdown-row {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="title-block">
+        <h1>Social Media <strong>Ad Campaign Analyzer</strong></h1>
+        <p class="title-meta">60 Campaigns · Jan 5 – Jul 29, 2024 · Facebook, Instagram, Pinterest, Twitter</p>
+      </div>
+      <div class="header-actions">
+        <span id="header-match-badge" class="status-pill">60 of 60 campaigns</span>
+        <button type="button" id="header-reset-btn" class="btn btn-secondary" onclick="resetAllFilters()">
+          <span>Reset filters</span>
+          <i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i>
+        </button>
+      </div>
+    </header>
+
+    <button type="button" id="mobile-filter-btn" class="btn btn-secondary mobile-filter-toggle" onclick="toggleMobileFilters()" aria-expanded="false" aria-controls="filter-sidebar">
+      <span id="mobile-filter-label">Show global filters (60 campaigns)</span>
+      <i data-lucide="sliders-horizontal" aria-hidden="true" width="16" height="16"></i>
+    </button>
+
+    <div class="workspace-grid">
+      <aside id="filter-sidebar" class="filter-sidebar" aria-label="Global Campaign Filters">
+        <div class="sidebar-header">
+          <h2>Global Filters</h2>
+          <button type="button" class="link-action" onclick="resetAllFilters()">Reset all</button>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-head">
+            <span class="label">Date Range</span>
+            <button type="button" class="link-action" onclick="resetDateRange()">Full span</button>
+          </div>
+          <div class="field-stack">
+            <div class="field-item">
+              <label for="filter-date-start">Start date</label>
+              <input type="date" id="filter-date-start" class="carbon-input" min="2024-01-05" max="2024-07-29" value="2024-01-05" onchange="onFilterChange()">
+            </div>
+            <div class="field-item">
+              <label for="filter-date-end">End date</label>
+              <input type="date" id="filter-date-end" class="carbon-input" min="2024-01-05" max="2024-07-29" value="2024-07-29" onchange="onFilterChange()">
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-head">
+            <span class="label">Advertising Channel</span>
+            <div class="filter-mini-actions">
+              <button type="button" class="link-action" onclick="setGroupSelection('channel', true)">All</button>
+              <button type="button" class="link-action" onclick="setGroupSelection('channel', false)">None</button>
+            </div>
+          </div>
+          <div id="filter-channel-list" class="check-list"></div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-head">
+            <span class="label">Target Audience</span>
+            <div class="filter-mini-actions">
+              <button type="button" class="link-action" onclick="setGroupSelection('audience', true)">All</button>
+              <button type="button" class="link-action" onclick="setGroupSelection('audience', false)">None</button>
+            </div>
+          </div>
+          <div id="filter-audience-list" class="check-list"></div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-head">
+            <span class="label">Campaign Goal</span>
+            <div class="filter-mini-actions">
+              <button type="button" class="link-action" onclick="setGroupSelection('goal', true)">All</button>
+              <button type="button" class="link-action" onclick="setGroupSelection('goal', false)">None</button>
+            </div>
+          </div>
+          <div id="filter-goal-list" class="check-list"></div>
+        </div>
+
+        <div class="methodology-note">
+          <strong>Metric Definitions:</strong> Spend equals reported Acquisition Cost (USD). Est. Conversions are computed as <code>Clicks × Conversion Rate</code>. Avg ROI and Conversion Rate are unweighted campaign means across active filters.
+        </div>
+      </aside>
+
+      <main class="main-stage">
+        <nav class="tab-bar" role="tablist" aria-label="Dashboard Views">
+          <button type="button" role="tab" id="tab-btn-overview" class="tab-btn is-active" aria-selected="true" aria-controls="tab-overview" onclick="switchTab('overview')">
+            <i data-lucide="layout-dashboard" aria-hidden="true" width="16" height="16"></i>
+            <span>Overview</span>
+          </button>
+          <button type="button" role="tab" id="tab-btn-platform" class="tab-btn" aria-selected="false" aria-controls="tab-platform" onclick="switchTab('platform')">
+            <i data-lucide="bar-chart-3" aria-hidden="true" width="16" height="16"></i>
+            <span>Platform Comparison</span>
+          </button>
+          <button type="button" role="tab" id="tab-btn-details" class="tab-btn" aria-selected="false" aria-controls="tab-details" onclick="switchTab('details')">
+            <i data-lucide="table-2" aria-hidden="true" width="16" height="16"></i>
+            <span>Campaign Details</span>
+          </button>
+          <button type="button" role="tab" id="tab-btn-timeseries" class="tab-btn" aria-selected="false" aria-controls="tab-timeseries" onclick="switchTab('timeseries')">
+            <i data-lucide="trending-up" aria-hidden="true" width="16" height="16"></i>
+            <span>Time Series</span>
+          </button>
+        </nav>
+
+        <div id="global-empty-state" class="empty-state" hidden>
+          <div class="empty-state-head">
+            <i data-lucide="filter-x" aria-hidden="true" width="24" height="24"></i>
+            <h3>No campaigns match the active filters</h3>
+          </div>
+          <p id="global-empty-reason">Your current date range or filter selections returned 0 of 60 campaigns. Widen the date range or re-select at least one channel, target audience, and campaign goal.</p>
+          <button type="button" class="btn btn-primary" onclick="resetAllFilters()">
+            <span>Reset all filters</span>
+            <i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i>
+          </button>
+        </div>
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-btn-overview">
+          <div class="section-head">
+            <h2>Performance <strong>Overview</strong></h2>
+            <span id="overview-scope-label" class="label">60 active campaigns</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-tile is-headline">
+              <span class="label">Total Spend</span>
+              <div id="kpi-spend" class="kpi-value">$0.00</div>
+              <span id="kpi-spend-sub" class="kpi-sub">Avg $0.00 / campaign</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="label">Total Clicks</span>
+              <div id="kpi-clicks" class="kpi-value">0</div>
+              <span id="kpi-clicks-sub" class="kpi-sub">0.00% avg CTR</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="label">Est. Conversions</span>
+              <div id="kpi-conversions" class="kpi-value">0</div>
+              <span id="kpi-conversions-sub" class="kpi-sub">$0.00 est. CPA</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="label">Avg ROI</span>
+              <div id="kpi-roi" class="kpi-value">0.00x</div>
+              <span id="kpi-roi-sub" class="kpi-sub">Range 0.0x – 0.0x</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="label">Avg Conversion Rate</span>
+              <div id="kpi-convrate" class="kpi-value">0.0%</div>
+              <span id="kpi-convrate-sub" class="kpi-sub">Avg engagement 0.0 / 100</span>
+            </div>
+          </div>
+
+          <div class="panel-layer">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">Spend vs. Est. Conversions by Channel</h3>
+                <p id="scatter-trend-meta" class="panel-subtitle">Each point represents one campaign · Dashed line shows OLS linear trend</p>
+              </div>
+              <span class="label">X: Spend ($) · Y: Est. Conversions</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-overview-scatter"></canvas>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="panel-layer">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Spend &amp; ROI by Campaign Goal</h3>
+                  <p class="panel-subtitle">Share of total spend &amp; mean ROI</p>
+                </div>
+              </div>
+              <div id="overview-goal-breakdown" class="breakdown-list"></div>
+            </div>
+
+            <div class="panel-layer">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Spend &amp; ROI by Target Audience</h3>
+                  <p class="panel-subtitle">Age cohort allocation &amp; mean ROI</p>
+                </div>
+              </div>
+              <div id="overview-audience-breakdown" class="breakdown-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PLATFORM COMPARISON -->
+        <section id="tab-platform" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-platform">
+          <div class="section-head">
+            <h2>Channel <strong>Platform Comparison</strong></h2>
+            <span class="label">Facebook · Instagram · Pinterest · Twitter</span>
+          </div>
+
+          <div id="platform-scorecards" class="platform-grid"></div>
+
+          <div class="two-col-grid">
+            <div class="panel-layer">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Channel Comparison by Metric</h3>
+                  <p id="platform-bar-subtitle" class="panel-subtitle">Total Spend ($) across selected channels</p>
+                </div>
+                <div class="seg-group" role="group" aria-label="Platform Bar Metric">
+                  <button type="button" class="seg-btn is-active" data-metric="spend" onclick="setPlatformBarMetric('spend')">Spend ($)</button>
+                  <button type="button" class="seg-btn" data-metric="clicks" onclick="setPlatformBarMetric('clicks')">Clicks</button>
+                  <button type="button" class="seg-btn" data-metric="conversions" onclick="setPlatformBarMetric('conversions')">Conversions</button>
+                  <button type="button" class="seg-btn" data-metric="roi" onclick="setPlatformBarMetric('roi')">Avg ROI (x)</button>
+                  <button type="button" class="seg-btn" data-metric="engagement" onclick="setPlatformBarMetric('engagement')">Engagement</button>
+                </div>
+              </div>
+              <div class="chart-wrap chart-wrap-compact">
+                <canvas id="chart-platform-bar"></canvas>
+              </div>
+            </div>
+
+            <div class="panel-layer">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Multi-Metric Platform Profile (Normalized 0–100%)</h3>
+                  <p class="panel-subtitle">Relative strength vs. leading channel per dimension · Hover for exact values</p>
+                </div>
+              </div>
+              <div class="chart-wrap chart-wrap-compact">
+                <canvas id="chart-platform-radar"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-layer">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">Channel Efficiency Matrix</h3>
+                <p class="panel-subtitle">Exact aggregate totals and campaign averages per platform</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="carbon-table">
+                <thead>
+                  <tr>
+                    <th>Channel</th>
+                    <th class="num">Campaigns</th>
+                    <th class="num">Total Spend</th>
+                    <th class="num">Total Clicks</th>
+                    <th class="num">Est. Conversions</th>
+                    <th class="num">Avg Conv. Rate</th>
+                    <th class="num">Avg ROI</th>
+                    <th class="num">Avg Engagement</th>
+                  </tr>
+                </thead>
+                <tbody id="platform-matrix-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: CAMPAIGN DETAILS -->
+        <section id="tab-details" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-details">
+          <div class="section-head">
+            <h2>Campaign <strong>Details &amp; Export</strong></h2>
+            <span id="details-count-label" class="label">60 rows displayed</span>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="field-item">
+              <label for="table-search">Search ID, company, location, or goal</label>
+              <input type="search" id="table-search" class="carbon-input" placeholder="e.g., C009, AlphaMedia, San Francisco, Technology" oninput="onTableFilterChange()">
+            </div>
+            <div class="field-item">
+              <label for="filter-segment">Customer segment</label>
+              <select id="filter-segment" class="carbon-select" onchange="onTableFilterChange()">
+                <option value="ALL">All segments</option>
+              </select>
+            </div>
+            <button type="button" id="csv-export-btn" class="btn btn-primary" onclick="exportFilteredCSV()">
+              <span>Download CSV</span>
+              <i data-lucide="download" aria-hidden="true" width="16" height="16"></i>
+            </button>
+          </div>
+
+          <div id="csv-feedback" class="label" aria-live="polite"></div>
+
+          <div id="campaign-inspector" class="inspector-strip" hidden>
+            <div class="sidebar-header" style="margin-bottom: var(--space-xs);">
+              <strong id="inspector-title">Campaign Inspector</strong>
+              <button type="button" class="link-action" onclick="clearSelectedCampaign()">Close inspector</button>
+            </div>
+            <div id="inspector-grid" class="inspector-grid"></div>
+          </div>
+
+          <div id="table-empty-state" class="empty-state" hidden>
+            <div class="empty-state-head">
+              <i data-lucide="search-x" aria-hidden="true" width="24" height="24"></i>
+              <h3>No campaigns match your table search</h3>
+            </div>
+            <p>Your global filters matched campaigns, but the search query or customer segment filter narrowed the table to 0 rows.</p>
+            <button type="button" class="btn btn-secondary" onclick="clearTableFilters()">
+              <span>Clear table search &amp; segment</span>
+              <i data-lucide="x" aria-hidden="true" width="16" height="16"></i>
+            </button>
+          </div>
+
+          <div id="table-container" class="table-scroll">
+            <table class="carbon-table" aria-label="Campaign Details Table">
+              <thead>
+                <tr>
+                  <th onclick="sortTable('id')">ID <span class="sort-indicator" data-sort="id"></span></th>
+                  <th onclick="sortTable('date')">Date <span class="sort-indicator" data-sort="date"></span></th>
+                  <th onclick="sortTable('company')">Company <span class="sort-indicator" data-sort="company"></span></th>
+                  <th onclick="sortTable('channel')">Channel <span class="sort-indicator" data-sort="channel"></span></th>
+                  <th onclick="sortTable('audience')">Audience <span class="sort-indicator" data-sort="audience"></span></th>
+                  <th onclick="sortTable('goal')">Goal <span class="sort-indicator" data-sort="goal"></span></th>
+                  <th onclick="sortTable('segment')">Segment <span class="sort-indicator" data-sort="segment"></span></th>
+                  <th class="num" onclick="sortTable('spend')">Spend ($) <span class="sort-indicator" data-sort="spend"></span></th>
+                  <th class="num" onclick="sortTable('clicks')">Clicks <span class="sort-indicator" data-sort="clicks"></span></th>
+                  <th class="num" onclick="sortTable('convRate')">Conv. Rate <span class="sort-indicator" data-sort="convRate"></span></th>
+                  <th class="num" onclick="sortTable('conversions')">Est. Conv. <span class="sort-indicator" data-sort="conversions"></span></th>
+                  <th class="num" onclick="sortTable('roi')">ROI (x) <span class="sort-indicator" data-sort="roi"></span></th>
+                  <th class="num" onclick="sortTable('engagement')">Engage <span class="sort-indicator" data-sort="engagement"></span></th>
+                </tr>
+              </thead>
+              <tbody id="campaign-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: TIME SERIES -->
+        <section id="tab-timeseries" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-timeseries">
+          <div class="section-head">
+            <h2>Temporal <strong>Trends (Jan – Jul 2024)</strong></h2>
+            <div class="seg-group" role="group" aria-label="Time Series Controls">
+              <button type="button" class="seg-btn is-active" data-gran="monthly" onclick="setTimeGranularity('monthly')">Monthly</button>
+              <button type="button" class="seg-btn" data-gran="weekly" onclick="setTimeGranularity('weekly')">Weekly</button>
+              <button type="button" class="seg-btn is-active" data-series="overall" onclick="setTimeSeriesMode('overall')">Overall Trend</button>
+              <button type="button" class="seg-btn" data-series="channel" onclick="setTimeSeriesMode('channel')">Split by Channel</button>
+            </div>
+          </div>
+
+          <div id="ts-summary-strip" class="kpi-grid"></div>
+
+          <div class="two-col-grid">
+            <div class="panel-layer">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Spend Over Time</h3>
+                  <p class="panel-subtitle">Total campaign spend (USD) per period</p>
+                </div>
+              </div>
+              <div class="chart-wrap chart-wrap-compact">
+                <canvas id="chart-ts-spend"></canvas>
+              </div>
+            </div>
+
+            <div class="panel-layer">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Clicks Over Time</h3>
+                  <p class="panel-subtitle">Total ad clicks per period</p>
+                </div>
+              </div>
+              <div class="chart-wrap chart-wrap-compact">
+                <canvas id="chart-ts-clicks"></canvas>
+              </div>
+            </div>
+
+            <div class="panel-layer">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Est. Conversions Over Time</h3>
+                  <p class="panel-subtitle">Estimated conversions (Clicks × Conv. Rate)</p>
+                </div>
+              </div>
+              <div class="chart-wrap chart-wrap-compact">
+                <canvas id="chart-ts-conversions"></canvas>
+              </div>
+            </div>
+
+            <div class="panel-layer">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Average ROI Over Time</h3>
+                  <p class="panel-subtitle">Mean campaign return on investment (x multiplier)</p>
+                </div>
+              </div>
+              <div class="chart-wrap chart-wrap-compact">
+                <canvas id="chart-ts-roi"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="app-footer">
+      <span>Source: social_media_advertising_sample.csv (60 campaigns, Jan–Jul 2024)</span>
+      <span>All figures formatted in USD ($), Conversion Rate (%), and ROI Multiplier (x)</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    const RAW_CAMPAIGNS = [
+      { id: `C001`, audience: `18-25`, goal: `Brand Awareness`, duration: 15, channel: `Facebook`, convRate: 0.12, spend: 420.00, roi: 3.2, location: `New York`, language: `English`, clicks: 4200, impressions: 85000, engagement: 72, segment: `Health & Wellness`, date: `2024-01-05`, company: `AlphaMedia` },
+      { id: `C002`, audience: `26-35`, goal: `Lead Generation`, duration: 30, channel: `Instagram`, convRate: 0.18, spend: 680.00, roi: 4.1, location: `Los Angeles`, language: `English`, clicks: 6800, impressions: 120000, engagement: 81, segment: `Technology`, date: `2024-01-08`, company: `BetaBrands` },
+      { id: `C003`, audience: `36-45`, goal: `Sales`, duration: 20, channel: `Twitter`, convRate: 0.09, spend: 310.00, roi: 2.4, location: `Chicago`, language: `English`, clicks: 2900, impressions: 64000, engagement: 58, segment: `Finance`, date: `2024-01-12`, company: `GammaGrowth` },
+      { id: `C004`, audience: `18-25`, goal: `App Installs`, duration: 10, channel: `Pinterest`, convRate: 0.21, spend: 540.00, roi: 5.0, location: `Miami`, language: `English`, clicks: 5400, impressions: 95000, engagement: 88, segment: `Beauty & Fashion`, date: `2024-01-15`, company: `DeltaDrive` },
+      { id: `C005`, audience: `46-55`, goal: `Brand Awareness`, duration: 25, channel: `Facebook`, convRate: 0.07, spend: 290.00, roi: 1.9, location: `Houston`, language: `English`, clicks: 1800, impressions: 52000, engagement: 45, segment: `Retirement`, date: `2024-01-18`, company: `EpsilonEdge` },
+      { id: `C006`, audience: `26-35`, goal: `Sales`, duration: 14, channel: `Instagram`, convRate: 0.25, spend: 780.00, roi: 6.2, location: `Seattle`, language: `English`, clicks: 9200, impressions: 140000, engagement: 91, segment: `Technology`, date: `2024-01-22`, company: `AlphaMedia` },
+      { id: `C007`, audience: `18-25`, goal: `Lead Generation`, duration: 21, channel: `Twitter`, convRate: 0.14, spend: 360.00, roi: 3.5, location: `Boston`, language: `English`, clicks: 3600, impressions: 72000, engagement: 64, segment: `Education`, date: `2024-01-25`, company: `ZetaZone` },
+      { id: `C008`, audience: `36-45`, goal: `Brand Awareness`, duration: 30, channel: `Pinterest`, convRate: 0.08, spend: 250.00, roi: 2.1, location: `Denver`, language: `English`, clicks: 2200, impressions: 58000, engagement: 52, segment: `Home & Garden`, date: `2024-01-28`, company: `BetaBrands` },
+      { id: `C009`, audience: `26-35`, goal: `App Installs`, duration: 7, channel: `Facebook`, convRate: 0.31, spend: 920.00, roi: 7.4, location: `San Francisco`, language: `English`, clicks: 11000, impressions: 160000, engagement: 95, segment: `Technology`, date: `2024-02-01`, company: `GammaGrowth` },
+      { id: `C010`, audience: `18-25`, goal: `Sales`, duration: 18, channel: `Instagram`, convRate: 0.16, spend: 490.00, roi: 4.0, location: `Phoenix`, language: `English`, clicks: 5200, impressions: 98000, engagement: 77, segment: `Health & Wellness`, date: `2024-02-04`, company: `DeltaDrive` },
+      { id: `C011`, audience: `46-55`, goal: `Lead Generation`, duration: 28, channel: `Twitter`, convRate: 0.06, spend: 220.00, roi: 1.5, location: `Philadelphia`, language: `English`, clicks: 1400, impressions: 42000, engagement: 38, segment: `Finance`, date: `2024-02-07`, company: `EpsilonEdge` },
+      { id: `C012`, audience: `36-45`, goal: `App Installs`, duration: 12, channel: `Pinterest`, convRate: 0.19, spend: 610.00, roi: 4.8, location: `Atlanta`, language: `English`, clicks: 7100, impressions: 115000, engagement: 83, segment: `Beauty & Fashion`, date: `2024-02-11`, company: `AlphaMedia` },
+      { id: `C013`, audience: `26-35`, goal: `Brand Awareness`, duration: 22, channel: `Facebook`, convRate: 0.11, spend: 380.00, roi: 2.9, location: `Dallas`, language: `English`, clicks: 3100, impressions: 68000, engagement: 61, segment: `Technology`, date: `2024-02-14`, company: `ZetaZone` },
+      { id: `C014`, audience: `18-25`, goal: `Sales`, duration: 16, channel: `Instagram`, convRate: 0.28, spend: 840.00, roi: 6.8, location: `San Diego`, language: `English`, clicks: 10200, impressions: 155000, engagement: 93, segment: `Health & Wellness`, date: `2024-02-18`, company: `BetaBrands` },
+      { id: `C015`, audience: `36-45`, goal: `Lead Generation`, duration: 25, channel: `Twitter`, convRate: 0.10, spend: 340.00, roi: 2.6, location: `Portland`, language: `English`, clicks: 2500, impressions: 55000, engagement: 55, segment: `Education`, date: `2024-02-21`, company: `GammaGrowth` },
+      { id: `C016`, audience: `46-55`, goal: `Brand Awareness`, duration: 30, channel: `Pinterest`, convRate: 0.05, spend: 180.00, roi: 1.2, location: `Las Vegas`, language: `English`, clicks: 1100, impressions: 38000, engagement: 32, segment: `Retirement`, date: `2024-02-25`, company: `DeltaDrive` },
+      { id: `C017`, audience: `26-35`, goal: `App Installs`, duration: 9, channel: `Facebook`, convRate: 0.27, spend: 760.00, roi: 6.0, location: `Austin`, language: `English`, clicks: 8800, impressions: 132000, engagement: 89, segment: `Technology`, date: `2024-02-28`, company: `EpsilonEdge` },
+      { id: `C018`, audience: `18-25`, goal: `Sales`, duration: 14, channel: `Instagram`, convRate: 0.22, spend: 660.00, roi: 5.5, location: `Nashville`, language: `English`, clicks: 7400, impressions: 118000, engagement: 84, segment: `Beauty & Fashion`, date: `2024-03-03`, company: `AlphaMedia` },
+      { id: `C019`, audience: `36-45`, goal: `Brand Awareness`, duration: 20, channel: `Twitter`, convRate: 0.08, spend: 270.00, roi: 2.0, location: `Jacksonville`, language: `English`, clicks: 1900, impressions: 50000, engagement: 47, segment: `Home & Garden`, date: `2024-03-07`, company: `ZetaZone` },
+      { id: `C020`, audience: `26-35`, goal: `Lead Generation`, duration: 30, channel: `Pinterest`, convRate: 0.17, spend: 520.00, roi: 4.3, location: `Columbus`, language: `English`, clicks: 5900, impressions: 105000, engagement: 78, segment: `Finance`, date: `2024-03-10`, company: `BetaBrands` },
+      { id: `C021`, audience: `18-25`, goal: `App Installs`, duration: 11, channel: `Facebook`, convRate: 0.24, spend: 720.00, roi: 5.8, location: `Charlotte`, language: `English`, clicks: 8400, impressions: 128000, engagement: 87, segment: `Technology`, date: `2024-03-14`, company: `GammaGrowth` },
+      { id: `C022`, audience: `46-55`, goal: `Sales`, duration: 18, channel: `Instagram`, convRate: 0.07, spend: 240.00, roi: 1.7, location: `Indianapolis`, language: `English`, clicks: 1500, impressions: 44000, engagement: 40, segment: `Finance`, date: `2024-03-17`, company: `DeltaDrive` },
+      { id: `C023`, audience: `26-35`, goal: `Brand Awareness`, duration: 26, channel: `Twitter`, convRate: 0.12, spend: 400.00, roi: 3.1, location: `San Jose`, language: `English`, clicks: 3300, impressions: 70000, engagement: 63, segment: `Health & Wellness`, date: `2024-03-21`, company: `EpsilonEdge` },
+      { id: `C024`, audience: `36-45`, goal: `Lead Generation`, duration: 15, channel: `Pinterest`, convRate: 0.15, spend: 460.00, roi: 3.8, location: `Fort Worth`, language: `English`, clicks: 4600, impressions: 88000, engagement: 70, segment: `Education`, date: `2024-03-24`, company: `AlphaMedia` },
+      { id: `C025`, audience: `18-25`, goal: `Sales`, duration: 22, channel: `Facebook`, convRate: 0.29, spend: 870.00, roi: 7.0, location: `Memphis`, language: `English`, clicks: 10500, impressions: 158000, engagement: 94, segment: `Technology`, date: `2024-03-28`, company: `ZetaZone` },
+      { id: `C026`, audience: `26-35`, goal: `App Installs`, duration: 8, channel: `Instagram`, convRate: 0.23, spend: 690.00, roi: 5.6, location: `Baltimore`, language: `English`, clicks: 7800, impressions: 122000, engagement: 85, segment: `Beauty & Fashion`, date: `2024-04-01`, company: `BetaBrands` },
+      { id: `C027`, audience: `46-55`, goal: `Brand Awareness`, duration: 30, channel: `Twitter`, convRate: 0.04, spend: 160.00, roi: 1.0, location: `Louisville`, language: `English`, clicks: 900, impressions: 32000, engagement: 28, segment: `Retirement`, date: `2024-04-04`, company: `GammaGrowth` },
+      { id: `C028`, audience: `36-45`, goal: `Sales`, duration: 17, channel: `Pinterest`, convRate: 0.13, spend: 430.00, roi: 3.3, location: `Milwaukee`, language: `English`, clicks: 3700, impressions: 76000, engagement: 66, segment: `Home & Garden`, date: `2024-04-08`, company: `DeltaDrive` },
+      { id: `C029`, audience: `18-25`, goal: `Lead Generation`, duration: 24, channel: `Facebook`, convRate: 0.20, spend: 600.00, roi: 4.6, location: `Albuquerque`, language: `English`, clicks: 6500, impressions: 110000, engagement: 80, segment: `Health & Wellness`, date: `2024-04-11`, company: `EpsilonEdge` },
+      { id: `C030`, audience: `26-35`, goal: `Brand Awareness`, duration: 20, channel: `Instagram`, convRate: 0.15, spend: 470.00, roi: 3.6, location: `Tucson`, language: `English`, clicks: 4800, impressions: 92000, engagement: 73, segment: `Technology`, date: `2024-04-15`, company: `AlphaMedia` },
+      { id: `C031`, audience: `46-55`, goal: `App Installs`, duration: 13, channel: `Twitter`, convRate: 0.06, spend: 210.00, roi: 1.4, location: `Fresno`, language: `English`, clicks: 1300, impressions: 40000, engagement: 36, segment: `Finance`, date: `2024-04-18`, company: `ZetaZone` },
+      { id: `C032`, audience: `18-25`, goal: `Sales`, duration: 19, channel: `Pinterest`, convRate: 0.26, spend: 800.00, roi: 6.5, location: `Sacramento`, language: `English`, clicks: 9500, impressions: 148000, engagement: 92, segment: `Beauty & Fashion`, date: `2024-04-22`, company: `BetaBrands` },
+      { id: `C033`, audience: `36-45`, goal: `Lead Generation`, duration: 28, channel: `Facebook`, convRate: 0.11, spend: 370.00, roi: 2.7, location: `Mesa`, language: `English`, clicks: 2700, impressions: 60000, engagement: 57, segment: `Education`, date: `2024-04-25`, company: `GammaGrowth` },
+      { id: `C034`, audience: `26-35`, goal: `Brand Awareness`, duration: 22, channel: `Instagram`, convRate: 0.18, spend: 550.00, roi: 4.2, location: `Kansas City`, language: `English`, clicks: 6000, impressions: 108000, engagement: 79, segment: `Health & Wellness`, date: `2024-04-29`, company: `DeltaDrive` },
+      { id: `C035`, audience: `18-25`, goal: `App Installs`, duration: 10, channel: `Twitter`, convRate: 0.20, spend: 620.00, roi: 5.1, location: `Omaha`, language: `English`, clicks: 7200, impressions: 116000, engagement: 82, segment: `Technology`, date: `2024-05-02`, company: `EpsilonEdge` },
+      { id: `C036`, audience: `46-55`, goal: `Sales`, duration: 25, channel: `Pinterest`, convRate: 0.05, spend: 190.00, roi: 1.3, location: `Raleigh`, language: `English`, clicks: 1200, impressions: 39000, engagement: 33, segment: `Retirement`, date: `2024-05-06`, company: `AlphaMedia` },
+      { id: `C037`, audience: `26-35`, goal: `Lead Generation`, duration: 16, channel: `Facebook`, convRate: 0.22, spend: 670.00, roi: 5.3, location: `Colorado Springs`, language: `English`, clicks: 7500, impressions: 120000, engagement: 86, segment: `Finance`, date: `2024-05-09`, company: `ZetaZone` },
+      { id: `C038`, audience: `36-45`, goal: `Brand Awareness`, duration: 30, channel: `Instagram`, convRate: 0.09, spend: 300.00, roi: 2.2, location: `Long Beach`, language: `English`, clicks: 2100, impressions: 56000, engagement: 50, segment: `Home & Garden`, date: `2024-05-13`, company: `BetaBrands` },
+      { id: `C039`, audience: `18-25`, goal: `Sales`, duration: 14, channel: `Twitter`, convRate: 0.24, spend: 730.00, roi: 5.9, location: `Virginia Beach`, language: `English`, clicks: 8700, impressions: 134000, engagement: 90, segment: `Health & Wellness`, date: `2024-05-16`, company: `GammaGrowth` },
+      { id: `C040`, audience: `26-35`, goal: `App Installs`, duration: 9, channel: `Pinterest`, convRate: 0.19, spend: 580.00, roi: 4.7, location: `Minneapolis`, language: `English`, clicks: 6300, impressions: 106000, engagement: 78, segment: `Technology`, date: `2024-05-20`, company: `DeltaDrive` },
+      { id: `C041`, audience: `46-55`, goal: `Brand Awareness`, duration: 28, channel: `Facebook`, convRate: 0.06, spend: 200.00, roi: 1.6, location: `Tampa`, language: `English`, clicks: 1600, impressions: 46000, engagement: 41, segment: `Retirement`, date: `2024-05-23`, company: `EpsilonEdge` },
+      { id: `C042`, audience: `36-45`, goal: `Lead Generation`, duration: 21, channel: `Instagram`, convRate: 0.14, spend: 440.00, roi: 3.4, location: `New Orleans`, language: `English`, clicks: 4100, impressions: 82000, engagement: 68, segment: `Education`, date: `2024-05-27`, company: `AlphaMedia` },
+      { id: `C043`, audience: `18-25`, goal: `Sales`, duration: 16, channel: `Twitter`, convRate: 0.27, spend: 810.00, roi: 6.6, location: `Arlington`, language: `English`, clicks: 9800, impressions: 150000, engagement: 93, segment: `Beauty & Fashion`, date: `2024-05-30`, company: `ZetaZone` },
+      { id: `C044`, audience: `26-35`, goal: `Brand Awareness`, duration: 25, channel: `Pinterest`, convRate: 0.13, spend: 410.00, roi: 3.0, location: `Wichita`, language: `English`, clicks: 3200, impressions: 67000, engagement: 62, segment: `Technology`, date: `2024-06-03`, company: `BetaBrands` },
+      { id: `C045`, audience: `36-45`, goal: `App Installs`, duration: 12, channel: `Facebook`, convRate: 0.21, spend: 640.00, roi: 5.2, location: `Bakersfield`, language: `English`, clicks: 7600, impressions: 124000, engagement: 86, segment: `Health & Wellness`, date: `2024-06-06`, company: `GammaGrowth` },
+      { id: `C046`, audience: `18-25`, goal: `Lead Generation`, duration: 20, channel: `Instagram`, convRate: 0.16, spend: 500.00, roi: 4.1, location: `Aurora`, language: `English`, clicks: 5500, impressions: 100000, engagement: 76, segment: `Education`, date: `2024-06-10`, company: `DeltaDrive` },
+      { id: `C047`, audience: `46-55`, goal: `Sales`, duration: 30, channel: `Twitter`, convRate: 0.04, spend: 170.00, roi: 1.1, location: `Anaheim`, language: `English`, clicks: 1000, impressions: 35000, engagement: 30, segment: `Retirement`, date: `2024-06-13`, company: `EpsilonEdge` },
+      { id: `C048`, audience: `26-35`, goal: `Brand Awareness`, duration: 18, channel: `Pinterest`, convRate: 0.17, spend: 530.00, roi: 4.4, location: `Santa Ana`, language: `English`, clicks: 6100, impressions: 110000, engagement: 80, segment: `Finance`, date: `2024-06-17`, company: `AlphaMedia` },
+      { id: `C049`, audience: `36-45`, goal: `Sales`, duration: 22, channel: `Facebook`, convRate: 0.12, spend: 390.00, roi: 2.8, location: `Corpus Christi`, language: `English`, clicks: 2800, impressions: 62000, engagement: 59, segment: `Home & Garden`, date: `2024-06-20`, company: `ZetaZone` },
+      { id: `C050`, audience: `18-25`, goal: `App Installs`, duration: 8, channel: `Instagram`, convRate: 0.30, spend: 900.00, roi: 7.2, location: `Riverside`, language: `English`, clicks: 10800, impressions: 162000, engagement: 96, segment: `Technology`, date: `2024-06-24`, company: `BetaBrands` },
+      { id: `C051`, audience: `26-35`, goal: `Lead Generation`, duration: 26, channel: `Twitter`, convRate: 0.11, spend: 350.00, roi: 2.5, location: `Lexington`, language: `English`, clicks: 2400, impressions: 53000, engagement: 53, segment: `Health & Wellness`, date: `2024-06-27`, company: `GammaGrowth` },
+      { id: `C052`, audience: `46-55`, goal: `Brand Awareness`, duration: 30, channel: `Pinterest`, convRate: 0.05, spend: 185.00, roi: 1.2, location: `Stockton`, language: `English`, clicks: 1050, impressions: 37000, engagement: 31, segment: `Retirement`, date: `2024-07-01`, company: `DeltaDrive` },
+      { id: `C053`, audience: `36-45`, goal: `Sales`, duration: 15, channel: `Facebook`, convRate: 0.16, spend: 490.00, roi: 3.9, location: `Pittsburgh`, language: `English`, clicks: 5100, impressions: 96000, engagement: 75, segment: `Education`, date: `2024-07-04`, company: `EpsilonEdge` },
+      { id: `C054`, audience: `18-25`, goal: `App Installs`, duration: 11, channel: `Instagram`, convRate: 0.25, spend: 750.00, roi: 6.1, location: `Anchorage`, language: `English`, clicks: 8900, impressions: 136000, engagement: 90, segment: `Technology`, date: `2024-07-08`, company: `AlphaMedia` },
+      { id: `C055`, audience: `26-35`, goal: `Brand Awareness`, duration: 24, channel: `Twitter`, convRate: 0.10, spend: 320.00, roi: 2.3, location: `Greensboro`, language: `English`, clicks: 2000, impressions: 48000, engagement: 48, segment: `Finance`, date: `2024-07-11`, company: `ZetaZone` },
+      { id: `C056`, audience: `36-45`, goal: `Lead Generation`, duration: 19, channel: `Pinterest`, convRate: 0.18, spend: 560.00, roi: 4.5, location: `Plano`, language: `English`, clicks: 6400, impressions: 112000, engagement: 81, segment: `Health & Wellness`, date: `2024-07-15`, company: `BetaBrands` },
+      { id: `C057`, audience: `18-25`, goal: `Sales`, duration: 17, channel: `Facebook`, convRate: 0.28, spend: 850.00, roi: 6.9, location: `Lincoln`, language: `English`, clicks: 10100, impressions: 154000, engagement: 94, segment: `Beauty & Fashion`, date: `2024-07-18`, company: `GammaGrowth` },
+      { id: `C058`, audience: `46-55`, goal: `App Installs`, duration: 14, channel: `Instagram`, convRate: 0.07, spend: 230.00, roi: 1.6, location: `Orlando`, language: `English`, clicks: 1700, impressions: 47000, engagement: 42, segment: `Retirement`, date: `2024-07-22`, company: `DeltaDrive` },
+      { id: `C059`, audience: `26-35`, goal: `Brand Awareness`, duration: 22, channel: `Twitter`, convRate: 0.13, spend: 420.00, roi: 3.2, location: `Chandler`, language: `English`, clicks: 3400, impressions: 71000, engagement: 64, segment: `Technology`, date: `2024-07-25`, company: `EpsilonEdge` },
+      { id: `C060`, audience: `36-45`, goal: `Sales`, duration: 20, channel: `Pinterest`, convRate: 0.15, spend: 465.00, roi: 3.7, location: `Laredo`, language: `English`, clicks: 4700, impressions: 89000, engagement: 71, segment: `Home & Garden`, date: `2024-07-29`, company: `AlphaMedia` }
+    ];
+
+    const CAMPAIGNS = RAW_CAMPAIGNS.map(function (c) {
+      return Object.assign({}, c, {
+        conversions: Math.round(c.clicks * c.convRate),
+        ctr: c.impressions > 0 ? (c.clicks / c.impressions) * 100 : 0
+      });
+    });
+
+    const CHANNELS = [`Facebook`, `Instagram`, `Pinterest`, `Twitter`];
+    const AUDIENCES = [`18-25`, `26-35`, `36-45`, `46-55`];
+    const GOALS = [`Brand Awareness`, `Lead Generation`, `Sales`, `App Installs`];
+    const DATE_MIN = `2024-01-05`;
+    const DATE_MAX = `2024-07-29`;
+
+    const appState = {
+      activeTab: `overview`,
+      dateStart: DATE_MIN,
+      dateEnd: DATE_MAX,
+      channels: CHANNELS.slice(),
+      audiences: AUDIENCES.slice(),
+      goals: GOALS.slice(),
+      platformBarMetric: `spend`,
+      timeGranularity: `monthly`,
+      timeSeriesMode: `overall`,
+      tableSearch: ``,
+      tableSegment: `ALL`,
+      sortKey: `id`,
+      sortDir: `asc`,
+      selectedCampaignId: null,
+      mobileFiltersOpen: false
+    };
+
+    const charts = {
+      scatter: null,
+      platformBar: null,
+      platformRadar: null,
+      tsSpend: null,
+      tsClicks: null,
+      tsConversions: null,
+      tsRoi: null
+    };
+
+    function getThemeToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function getChannelColor(channel) {
+      if (channel === `Facebook`) return getThemeToken(`--data-1`);
+      if (channel === `Instagram`) return getThemeToken(`--data-2`);
+      if (channel === `Pinterest`) return getThemeToken(`--data-3`);
+      if (channel === `Twitter`) return getThemeToken(`--data-4`);
+      return getThemeToken(`--data-context`);
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace(`#`, ``);
+      if (clean.length !== 6) return hex;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function fmtCurrency(val, decimals) {
+      const d = typeof decimals === `number` ? decimals : 2;
+      return `$` + Number(val).toLocaleString(`en-US`, { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+
+    function fmtInt(val) {
+      return Math.round(Number(val)).toLocaleString(`en-US`);
+    }
+
+    function fmtPercent(val, decimals) {
+      const d = typeof decimals === `number` ? decimals : 1;
+      return Number(val).toFixed(d) + `%`;
+    }
+
+    function fmtRoi(val, decimals) {
+      const d = typeof decimals === `number` ? decimals : 2;
+      return Number(val).toFixed(d) + `x`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function getFilteredCampaigns() {
+      return CAMPAIGNS.filter(function (c) {
+        if (appState.dateStart && c.date < appState.dateStart) return false;
+        if (appState.dateEnd && c.date > appState.dateEnd) return false;
+        if (appState.channels.indexOf(c.channel) === -1) return false;
+        if (appState.audiences.indexOf(c.audience) === -1) return false;
+        if (appState.goals.indexOf(c.goal) === -1) return false;
+        return true;
+      });
+    }
+
+    function computeStats(rows) {
+      if (!rows.length) {
+        return {
+          count: 0, totalSpend: 0, avgSpend: 0, totalClicks: 0,
+          totalImpressions: 0, avgCtr: 0, totalConversions: 0,
+          avgCpa: 0, avgRoi: 0, minRoi: 0, maxRoi: 0,
+          avgConvRate: 0, avgEngagement: 0
+        };
+      }
+      let totalSpend = 0;
+      let totalClicks = 0;
+      let totalImpressions = 0;
+      let totalConversions = 0;
+      let sumRoi = 0;
+      let sumConvRate = 0;
+      let sumEngagement = 0;
+      let minRoi = rows[0].roi;
+      let maxRoi = rows[0].roi;
+
+      rows.forEach(function (c) {
+        totalSpend += c.spend;
+        totalClicks += c.clicks;
+        totalImpressions += c.impressions;
+        totalConversions += c.conversions;
+        sumRoi += c.roi;
+        sumConvRate += c.convRate;
+        sumEngagement += c.engagement;
+        if (c.roi < minRoi) minRoi = c.roi;
+        if (c.roi > maxRoi) maxRoi = c.roi;
+      });
+
+      const n = rows.length;
+      return {
+        count: n,
+        totalSpend: totalSpend,
+        avgSpend: totalSpend / n,
+        totalClicks: totalClicks,
+        totalImpressions: totalImpressions,
+        avgCtr: totalImpressions > 0 ? (totalClicks / totalImpressions) * 100 : 0,
+        totalConversions: totalConversions,
+        avgCpa: totalConversions > 0 ? totalSpend / totalConversions : 0,
+        avgRoi: sumRoi / n,
+        minRoi: minRoi,
+        maxRoi: maxRoi,
+        avgConvRate: (sumConvRate / n) * 100,
+        avgEngagement: sumEngagement / n
+      };
+    }
+
+    function buildFilterUI() {
+      const channelCounts = {};
+      const audienceCounts = {};
+      const goalCounts = {};
+      const segmentSet = {};
+
+      CAMPAIGNS.forEach(function (c) {
+        channelCounts[c.channel] = (channelCounts[c.channel] || 0) + 1;
+        audienceCounts[c.audience] = (audienceCounts[c.audience] || 0) + 1;
+        goalCounts[c.goal] = (goalCounts[c.goal] || 0) + 1;
+        segmentSet[c.segment] = true;
+      });
+
+      const chList = document.getElementById(`filter-channel-list`);
+      if (chList) {
+        chList.innerHTML = CHANNELS.map(function (ch) {
+          const checked = appState.channels.indexOf(ch) !== -1 ? `checked` : ``;
+          const swatchClass = `swatch-` + ch.toLowerCase();
+          return `
+            <label class="check-item">
+              <span class="check-left">
+                <input type="checkbox" data-group="channel" value="${escapeHtml(ch)}" ${checked} onchange="onCheckboxToggle('channel', this)">
+                <span class="channel-swatch ${swatchClass}" aria-hidden="true"></span>
+                <span class="check-label-text">${escapeHtml(ch)}</span>
+              </span>
+              <span class="check-count">${channelCounts[ch] || 0}</span>
+            </label>
+          `;
+        }).join(``);
+      }
+
+      const audList = document.getElementById(`filter-audience-list`);
+      if (audList) {
+        audList.innerHTML = AUDIENCES.map(function (aud) {
+          const checked = appState.audiences.indexOf(aud) !== -1 ? `checked` : ``;
+          return `
+            <label class="check-item">
+              <span class="check-left">
+                <input type="checkbox" data-group="audience" value="${escapeHtml(aud)}" ${checked} onchange="onCheckboxToggle('audience', this)">
+                <span class="check-label-text">${escapeHtml(aud)} yrs</span>
+              </span>
+              <span class="check-count">${audienceCounts[aud] || 0}</span>
+            </label>
+          `;
+        }).join(``);
+      }
+
+      const goalList = document.getElementById(`filter-goal-list`);
+      if (goalList) {
+        goalList.innerHTML = GOALS.map(function (g) {
+          const checked = appState.goals.indexOf(g) !== -1 ? `checked` : ``;
+          return `
+            <label class="check-item">
+              <span class="check-left">
+                <input type="checkbox" data-group="goal" value="${escapeHtml(g)}" ${checked} onchange="onCheckboxToggle('goal', this)">
+                <span class="check-label-text">${escapeHtml(g)}</span>
+              </span>
+              <span class="check-count">${goalCounts[g] || 0}</span>
+            </label>
+          `;
+        }).join(``);
+      }
+
+      const segSelect = document.getElementById(`filter-segment`);
+      if (segSelect) {
+        const segments = Object.keys(segmentSet).sort();
+        segSelect.innerHTML = `<option value="ALL">All segments (${segments.length})</option>` +
+          segments.map(function (s) {
+            return `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`;
+          }).join(``);
+        segSelect.value = appState.tableSegment;
+      }
+
+      const startInput = document.getElementById(`filter-date-start`);
+      const endInput = document.getElementById(`filter-date-end`);
+      if (startInput) startInput.value = appState.dateStart;
+      if (endInput) endInput.value = appState.dateEnd;
+    }
+
+    function syncFilterCheckboxes() {
+      document.querySelectorAll(`input[type="checkbox"][data-group]`).forEach(function (cb) {
+        const group = cb.getAttribute(`data-group`);
+        if (group === `channel`) cb.checked = appState.channels.indexOf(cb.value) !== -1;
+        if (group === `audience`) cb.checked = appState.audiences.indexOf(cb.value) !== -1;
+        if (group === `goal`) cb.checked = appState.goals.indexOf(cb.value) !== -1;
+      });
+      const startInput = document.getElementById(`filter-date-start`);
+      const endInput = document.getElementById(`filter-date-end`);
+      if (startInput) startInput.value = appState.dateStart;
+      if (endInput) endInput.value = appState.dateEnd;
+    }
+
+    function onCheckboxToggle(group, checkbox) {
+      const targetArr = group === `channel` ? appState.channels :
+                        group === `audience` ? appState.audiences : appState.goals;
+      const val = checkbox.value;
+      const idx = targetArr.indexOf(val);
+      if (checkbox.checked && idx === -1) {
+        targetArr.push(val);
+      } else if (!checkbox.checked && idx !== -1) {
+        targetArr.splice(idx, 1);
+      }
+      renderDashboard();
+      persistState();
+    }
+
+    function setGroupSelection(group, selectAll) {
+      if (group === `channel`) appState.channels = selectAll ? CHANNELS.slice() : [];
+      if (group === `audience`) appState.audiences = selectAll ? AUDIENCES.slice() : [];
+      if (group === `goal`) appState.goals = selectAll ? GOALS.slice() : [];
+      syncFilterCheckboxes();
+      renderDashboard();
+      persistState();
+    }
+
+    function onFilterChange() {
+      const startInput = document.getElementById(`filter-date-start`);
+      const endInput = document.getElementById(`filter-date-end`);
+      if (startInput) appState.dateStart = startInput.value || DATE_MIN;
+      if (endInput) appState.dateEnd = endInput.value || DATE_MAX;
+      renderDashboard();
+      persistState();
+    }
+
+    function resetDateRange() {
+      appState.dateStart = DATE_MIN;
+      appState.dateEnd = DATE_MAX;
+      syncFilterCheckboxes();
+      renderDashboard();
+      persistState();
+    }
+
+    function resetAllFilters() {
+      appState.dateStart = DATE_MIN;
+      appState.dateEnd = DATE_MAX;
+      appState.channels = CHANNELS.slice();
+      appState.audiences = AUDIENCES.slice();
+      appState.goals = GOALS.slice();
+      appState.tableSearch = ``;
+      appState.tableSegment = `ALL`;
+      const searchEl = document.getElementById(`table-search`);
+      const segEl = document.getElementById(`filter-segment`);
+      if (searchEl) searchEl.value = ``;
+      if (segEl) segEl.value = `ALL`;
+      syncFilterCheckboxes();
+      renderDashboard();
+      persistState();
+    }
+
+    function toggleMobileFilters() {
+      appState.mobileFiltersOpen = !appState.mobileFiltersOpen;
+      const sidebar = document.getElementById(`filter-sidebar`);
+      const btn = document.getElementById(`mobile-filter-btn`);
+      if (sidebar) {
+        if (appState.mobileFiltersOpen) {
+          sidebar.classList.remove(`is-collapsed`);
+        } else {
+          sidebar.classList.add(`is-collapsed`);
+        }
+      }
+      if (btn) btn.setAttribute(`aria-expanded`, appState.mobileFiltersOpen ? `true` : `false`);
+      updateMobileFilterButtonText(getFilteredCampaigns().length);
+    }
+
+    function updateMobileFilterButtonText(count) {
+      const lbl = document.getElementById(`mobile-filter-label`);
+      if (!lbl) return;
+      lbl.textContent = (appState.mobileFiltersOpen ? `Hide global filters` : `Show global filters`) + ` (` + count + ` campaigns)`;
+    }
+
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      const tabs = [`overview`, `platform`, `details`, `timeseries`];
+      tabs.forEach(function (t) {
+        const btn = document.getElementById(`tab-btn-` + t);
+        const panel = document.getElementById(`tab-` + t);
+        const active = t === tabId;
+        if (btn) {
+          btn.classList.toggle(`is-active`, active);
+          btn.setAttribute(`aria-selected`, active ? `true` : `false`);
+        }
+        if (panel) {
+          panel.classList.toggle(`is-active`, active);
+        }
+      });
+      renderDashboard();
+      persistState();
+    }
+
+    function buildChartFontDefaults() {
+      return {
+        labelFont: {
+          family: getThemeToken(`--font-label`),
+          size: 11,
+          weight: `400`
+        },
+        bodyFont: {
+          family: getThemeToken(`--font-body`),
+          size: 12
+        },
+        gridColor: getThemeToken(`--outline-variant`),
+        zeroColor: getThemeToken(`--outline`),
+        inkColor: getThemeToken(`--on-surface`),
+        mutedColor: getThemeToken(`--on-surface-variant`),
+        bgColor: getThemeToken(`--background`)
+      };
+    }
+
+    function buildTooltipConfig() {
+      const t = buildChartFontDefaults();
+      return {
+        backgroundColor: t.bgColor,
+        titleColor: t.inkColor,
+        bodyColor: t.inkColor,
+        borderColor: getThemeToken(`--outline-variant`),
+        borderWidth: 1,
+        cornerRadius: 0,
+        padding: 10,
+        titleFont: { family: getThemeToken(`--font-body`), size: 13, weight: `600` },
+        bodyFont: { family: getThemeToken(`--font-label`), size: 12 }
+      };
+    }
+
+    function renderOverviewTab(rows) {
+      const s = computeStats(rows);
+      const scopeEl = document.getElementById(`overview-scope-label`);
+      if (scopeEl) scopeEl.textContent = s.count + ` active ` + (s.count === 1 ? `campaign` : `campaigns`);
+
+      const setEl = function (id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setEl(`kpi-spend`, fmtCurrency(s.totalSpend, 2));
+      setEl(`kpi-spend-sub`, `Avg ` + fmtCurrency(s.avgSpend, 2) + ` / campaign`);
+      setEl(`kpi-clicks`, fmtInt(s.totalClicks));
+      setEl(`kpi-clicks-sub`, fmtPercent(s.avgCtr, 2) + ` weighted CTR`);
+      setEl(`kpi-conversions`, fmtInt(s.totalConversions));
+      setEl(`kpi-conversions-sub`, fmtCurrency(s.avgCpa, 2) + ` est. CPA`);
+      setEl(`kpi-roi`, fmtRoi(s.avgRoi, 2));
+      setEl(`kpi-roi-sub`, `Range ` + fmtRoi(s.minRoi, 1) + ` – ` + fmtRoi(s.maxRoi, 1));
+      setEl(`kpi-convrate`, fmtPercent(s.avgConvRate, 1));
+      setEl(`kpi-convrate-sub`, `Avg engagement ` + s.avgEngagement.toFixed(1) + ` / 100`);
+
+      renderOverviewScatter(rows);
+      renderBreakdownList(`overview-goal-breakdown`, rows, `goal`, GOALS, s.totalSpend);
+      renderBreakdownList(`overview-audience-breakdown`, rows, `audience`, AUDIENCES, s.totalSpend);
+    }
+
+    function renderOverviewScatter(rows) {
+      const canvas = document.getElementById(`chart-overview-scatter`);
+      if (!canvas) return;
+      if (charts.scatter) {
+        charts.scatter.destroy();
+        charts.scatter = null;
+      }
+
+      const t = buildChartFontDefaults();
+      const datasets = [];
+
+      CHANNELS.forEach(function (ch) {
+        const pts = rows.filter(function (c) { return c.channel === ch; }).map(function (c) {
+          return {
+            x: c.spend,
+            y: c.conversions,
+            campaign: c
+          };
+        });
+        if (pts.length) {
+          const color = getChannelColor(ch);
+          datasets.push({
+            label: ch,
+            data: pts,
+            backgroundColor: hexToRgba(color, 0.82),
+            borderColor: color,
+            borderWidth: 1.5,
+            pointRadius: 6,
+            pointHoverRadius: 8
+          });
+        }
+      });
+
+      const trendMetaEl = document.getElementById(`scatter-trend-meta`);
+      if (rows.length >= 2) {
+        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0, sumYY = 0;
+        let minX = rows[0].spend, maxX = rows[0].spend;
+        rows.forEach(function (c) {
+          sumX += c.spend;
+          sumY += c.conversions;
+          sumXY += c.spend * c.conversions;
+          sumXX += c.spend * c.spend;
+          sumYY += c.conversions * c.conversions;
+          if (c.spend < minX) minX = c.spend;
+          if (c.spend > maxX) maxX = c.spend;
+        });
+        const n = rows.length;
+        const denom = (n * sumXX - sumX * sumX);
+        if (denom !== 0) {
+          const slope = (n * sumXY - sumX * sumY) / denom;
+          const intercept = (sumY - slope * sumX) / n;
+          const ssTot = sumYY - (sumY * sumY) / n;
+          let ssRes = 0;
+          rows.forEach(function (c) {
+            const pred = slope * c.spend + intercept;
+            ssRes += Math.pow(c.conversions - pred, 2);
+          });
+          const r2 = ssTot > 0 ? Math.max(0, 1 - ssRes / ssTot) : 0;
+
+          datasets.push({
+            label: `Trend (R² = ` + r2.toFixed(2) + `)`,
+            type: `line`,
+            data: [
+              { x: minX, y: Math.max(0, slope * minX + intercept) },
+              { x: maxX, y: Math.max(0, slope * maxX + intercept) }
+            ],
+            borderColor: getThemeToken(`--data-context`),
+            borderWidth: 1.5,
+            borderDash: [6, 4],
+            pointRadius: 0,
+            fill: false,
+            tension: 0
+          });
+          if (trendMetaEl) {
+            trendMetaEl.textContent = `Each point represents one campaign · OLS trend: +` + slope.toFixed(2) + ` conv / $1 (R² = ` + r2.toFixed(3) + `)`;
+          }
+        }
+      } else if (trendMetaEl) {
+        trendMetaEl.textContent = `Each point represents one campaign · Select 2+ campaigns to compute trendline`;
+      }
+
+      charts.scatter = new Chart(canvas, {
+        type: `scatter`,
+        data: { datasets: datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 220 },
+          plugins: {
+            legend: {
+              position: `top`,
+              align: `start`,
+              labels: {
+                boxWidth: 10,
+                boxHeight: 10,
+                color: t.inkColor,
+                font: t.labelFont,
+                usePointStyle: false
+              }
+            },
+            tooltip: Object.assign(buildTooltipConfig(), {
+              callbacks: {
+                title: function (items) {
+                  if (!items.length) return ``;
+                  const raw = items[0].raw;
+                  if (raw && raw.campaign) {
+                    return raw.campaign.id + ` · ` + raw.campaign.company + ` (` + raw.campaign.channel + `)`;
+                  }
+                  return items[0].dataset.label;
+                },
+                label: function (item) {
+                  const raw = item.raw;
+                  if (!raw || !raw.campaign) {
+                    return `Trend est: ` + Math.round(item.parsed.y).toLocaleString(`en-US`) + ` conv. at ` + fmtCurrency(item.parsed.x, 0);
+                  }
+                  const c = raw.campaign;
+                  return [
+                    `Spend: ` + fmtCurrency(c.spend, 2) + ` | Est. Conv: ` + fmtInt(c.conversions),
+                    `ROI: ` + fmtRoi(c.roi, 1) + ` | Conv. Rate: ` + fmtPercent(c.convRate * 100, 1),
+                    `Goal: ` + c.goal + ` · Audience: ` + c.audience
+                  ];
+                }
+              }
+            })
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: `CAMPAIGN SPEND (USD)`,
+                color: t.mutedColor,
+                font: t.labelFont
+              },
+              grid: { color: t.gridColor },
+              ticks: {
+                color: t.mutedColor,
+                font: t.labelFont,
+                callback: function (v) { return `$` + v; }
+              }
+            },
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: `EST. CONVERSIONS`,
+                color: t.mutedColor,
+                font: t.labelFont
+              },
+              grid: { color: t.gridColor },
+              ticks: {
+                color: t.mutedColor,
+                font: t.labelFont,
+                callback: function (v) { return Number(v).toLocaleString(`en-US`); }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderBreakdownList(containerId, rows, field, order, totalSpend) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+
+      const items = order.map(function (key) {
+        const subset = rows.filter(function (c) { return c[field] === key; });
+        const st = computeStats(subset);
+        return { key: key, stats: st };
+      }).filter(function (item) {
+        return item.stats.count > 0;
+      });
+
+      if (!items.length) {
+        el.innerHTML = `<span class="label">No matching segments</span>`;
+        return;
+      }
+
+      const maxSpend = Math.max.apply(null, items.map(function (i) { return i.stats.totalSpend; })) || 1;
+
+      el.innerHTML = items.map(function (item) {
+        const pctWidth = Math.round((item.stats.totalSpend / maxSpend) * 100);
+        const sharePct = totalSpend > 0 ? (item.stats.totalSpend / totalSpend) * 100 : 0;
+        const label = field === `audience` ? item.key + ` yrs` : item.key;
+        return `
+          <div class="breakdown-row">
+            <div>
+              <div style="font-weight: 500; font-size: 0.875rem;">${escapeHtml(label)}</div>
+              <div class="label">${item.stats.count} campaigns · ${fmtPercent(sharePct, 0)}</div>
+            </div>
+            <div class="breakdown-bar-track" aria-hidden="true">
+              <div class="breakdown-bar-fill" style="width: ${pctWidth}%;"></div>
+            </div>
+            <div style="text-align: right;">
+              <div class="mono" style="font-size: 0.875rem;">${fmtCurrency(item.stats.totalSpend, 0)}</div>
+              <div class="label">${fmtRoi(item.stats.avgRoi, 2)} ROI</div>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function setPlatformBarMetric(metric) {
+      appState.platformBarMetric = metric;
+      document.querySelectorAll(`[data-metric]`).forEach(function (btn) {
+        btn.classList.toggle(`is-active`, btn.getAttribute(`data-metric`) === metric);
+      });
+      renderPlatformTab(getFilteredCampaigns());
+      persistState();
+    }
+
+    function renderPlatformTab(rows) {
+      const byChannel = CHANNELS.map(function (ch) {
+        const subset = rows.filter(function (c) { return c.channel === ch; });
+        return { channel: ch, stats: computeStats(subset) };
+      });
+
+      const scorecardsEl = document.getElementById(`platform-scorecards`);
+      if (scorecardsEl) {
+        scorecardsEl.innerHTML = byChannel.map(function (entry) {
+          const st = entry.stats;
+          return `
+            <div class="platform-card" data-channel="${escapeHtml(entry.channel)}">
+              <div class="platform-card-head">
+                <span class="platform-name">${escapeHtml(entry.channel)}</span>
+                <span class="label">${st.count} ${st.count === 1 ? `camp.` : `camps.`}</span>
+              </div>
+              <div class="platform-metrics">
+                <div>
+                  <span class="label">Spend</span>
+                  <div class="platform-stat-val">${fmtCurrency(st.totalSpend, 0)}</div>
+                </div>
+                <div>
+                  <span class="label">Avg ROI</span>
+                  <div class="platform-stat-val">${fmtRoi(st.avgRoi, 2)}</div>
+                </div>
+                <div>
+                  <span class="label">Est. Conv.</span>
+                  <div class="platform-stat-val">${fmtInt(st.totalConversions)}</div>
+                </div>
+                <div>
+                  <span class="label">Engagement</span>
+                  <div class="platform-stat-val">${st.count ? st.avgEngagement.toFixed(1) : `0.0`}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      const matrixBody = document.getElementById(`platform-matrix-body`);
+      if (matrixBody) {
+        matrixBody.innerHTML = byChannel.map(function (entry) {
+          const st = entry.stats;
+          const swatchClass = `swatch-` + entry.channel.toLowerCase();
+          return `
+            <tr>
+              <td>
+                <span class="channel-swatch ${swatchClass}" aria-hidden="true" style="margin-right: var(--space-sm);"></span>
+                <strong>${escapeHtml(entry.channel)}</strong>
+              </td>
+              <td class="num">${st.count}</td>
+              <td class="num">${fmtCurrency(st.totalSpend, 2)}</td>
+              <td class="num">${fmtInt(st.totalClicks)}</td>
+              <td class="num">${fmtInt(st.totalConversions)}</td>
+              <td class="num">${fmtPercent(st.avgConvRate, 1)}</td>
+              <td class="num">${fmtRoi(st.avgRoi, 2)}</td>
+              <td class="num">${st.avgEngagement.toFixed(1)} / 100</td>
+            </tr>
+          `;
+        }).join(``);
+      }
+
+      renderPlatformBarChart(byChannel);
+      renderPlatformRadarChart(byChannel);
+    }
+
+    function renderPlatformBarChart(byChannel) {
+      const canvas = document.getElementById(`chart-platform-bar`);
+      if (!canvas) return;
+      if (charts.platformBar) {
+        charts.platformBar.destroy();
+        charts.platformBar = null;
+      }
+
+      const metric = appState.platformBarMetric;
+      const metricMap = {
+        spend: { label: `Total Spend ($)`, key: `totalSpend`, fmt: function (v) { return fmtCurrency(v, 0); } },
+        clicks: { label: `Total Clicks`, key: `totalClicks`, fmt: function (v) { return fmtInt(v); } },
+        conversions: { label: `Est. Conversions`, key: `totalConversions`, fmt: function (v) { return fmtInt(v); } },
+        roi: { label: `Average ROI (x)`, key: `avgRoi`, fmt: function (v) { return fmtRoi(v, 2); } },
+        engagement: { label: `Avg Engagement Score (0–100)`, key: `avgEngagement`, fmt: function (v) { return Number(v).toFixed(1); } }
+      };
+      const cfg = metricMap[metric] || metricMap.spend;
+
+      const subEl = document.getElementById(`platform-bar-subtitle`);
+      if (subEl) subEl.textContent = cfg.label + ` across filtered channels`;
+
+      const t = buildChartFontDefaults();
+      const labels = byChannel.map(function (b) { return b.channel; });
+      const data = byChannel.map(function (b) { return b.stats[cfg.key]; });
+      const colors = byChannel.map(function (b) { return getChannelColor(b.channel); });
+
+      charts.platformBar = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: labels,
+          datasets: [{
+            label: cfg.label,
+            data: data,
+            backgroundColor: colors,
+            borderRadius: 0,
+            barPercentage: 0.58
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 220 },
+          plugins: {
+            legend: { display: false },
+            tooltip: Object.assign(buildTooltipConfig(), {
+              callbacks: {
+                label: function (ctx) {
+                  return cfg.label + `: ` + cfg.fmt(ctx.parsed.y);
+                }
+              }
+            })
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: t.inkColor, font: t.labelFont }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: t.gridColor },
+              ticks: {
+                color: t.mutedColor,
+                font: t.labelFont,
+                callback: function (v) { return cfg.fmt(v); }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderPlatformRadarChart(byChannel) {
+      const canvas = document.getElementById(`chart-platform-radar`);
+      if (!canvas) return;
+      if (charts.platformRadar) {
+        charts.platformRadar.destroy();
+        charts.platformRadar = null;
+      }
+
+      const activeChannels = byChannel.filter(function (b) { return b.stats.count > 0; });
+      const maxSpend = Math.max.apply(null, activeChannels.map(function (b) { return b.stats.totalSpend; })) || 1;
+      const maxClicks = Math.max.apply(null, activeChannels.map(function (b) { return b.stats.totalClicks; })) || 1;
+      const maxConv = Math.max.apply(null, activeChannels.map(function (b) { return b.stats.totalConversions; })) || 1;
+      const maxRoi = Math.max.apply(null, activeChannels.map(function (b) { return b.stats.avgRoi; })) || 1;
+      const maxEng = Math.max.apply(null, activeChannels.map(function (b) { return b.stats.avgEngagement; })) || 1;
+
+      const t = buildChartFontDefaults();
+      const datasets = activeChannels.map(function (b) {
+        const color = getChannelColor(b.channel);
+        const st = b.stats;
+        return {
+          label: b.channel,
+          data: [
+            (st.totalSpend / maxSpend) * 100,
+            (st.totalClicks / maxClicks) * 100,
+            (st.totalConversions / maxConv) * 100,
+            (st.avgRoi / maxRoi) * 100,
+            (st.avgEngagement / maxEng) * 100
+          ],
+          rawValues: [
+            fmtCurrency(st.totalSpend, 0),
+            fmtInt(st.totalClicks) + ` clicks`,
+            fmtInt(st.totalConversions) + ` conv.`,
+            fmtRoi(st.avgRoi, 2),
+            st.avgEngagement.toFixed(1) + ` / 100`
+          ],
+          borderColor: color,
+          backgroundColor: hexToRgba(color, 0.12),
+          borderWidth: 2,
+          pointRadius: 3,
+          pointBackgroundColor: color
+        };
+      });
+
+      charts.platformRadar = new Chart(canvas, {
+        type: `radar`,
+        data: {
+          labels: [`Spend`, `Clicks`, `Conversions`, `Avg ROI`, `Engagement`],
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 220 },
+          plugins: {
+            legend: {
+              position: `top`,
+              align: `start`,
+              labels: { boxWidth: 10, boxHeight: 10, color: t.inkColor, font: t.labelFont }
+            },
+            tooltip: Object.assign(buildTooltipConfig(), {
+              callbacks: {
+                label: function (ctx) {
+                  const rawArr = ctx.dataset.rawValues || [];
+                  const rawStr = rawArr[ctx.dataIndex] || ``;
+                  return ctx.dataset.label + `: ` + Math.round(ctx.parsed.r) + `% (` + rawStr + `)`;
+                }
+              }
+            })
+          },
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: {
+                stepSize: 25,
+                backdropColor: `transparent`,
+                color: t.mutedColor,
+                font: t.labelFont,
+                callback: function (v) { return v + `%`; }
+              },
+              grid: { color: t.gridColor },
+              angleLines: { color: t.gridColor },
+              pointLabels: { color: t.inkColor, font: t.labelFont }
+            }
+          }
+        }
+      });
+    }
+
+    function getTableRows(globalRows) {
+      const q = appState.tableSearch.trim().toLowerCase();
+      const seg = appState.tableSegment;
+
+      const filtered = globalRows.filter(function (c) {
+        if (seg !== `ALL` && c.segment !== seg) return false;
+        if (!q) return true;
+        const hay = (c.id + ` ` + c.company + ` ` + c.location + ` ` + c.channel + ` ` + c.goal + ` ` + c.segment + ` ` + c.audience).toLowerCase();
+        return hay.indexOf(q) !== -1;
+      });
+
+      const key = appState.sortKey;
+      const dir = appState.sortDir === `asc` ? 1 : -1;
+
+      filtered.sort(function (a, b) {
+        const va = a[key];
+        const vb = b[key];
+        if (typeof va === `number` && typeof vb === `number`) {
+          return (va - vb) * dir;
+        }
+        return String(va).localeCompare(String(vb)) * dir;
+      });
+
+      return filtered;
+    }
+
+    function onTableFilterChange() {
+      const searchEl = document.getElementById(`table-search`);
+      const segEl = document.getElementById(`filter-segment`);
+      if (searchEl) appState.tableSearch = searchEl.value;
+      if (segEl) appState.tableSegment = segEl.value;
+      renderDetailsTab(getFilteredCampaigns());
+    }
+
+    function clearTableFilters() {
+      appState.tableSearch = ``;
+      appState.tableSegment = `ALL`;
+      const searchEl = document.getElementById(`table-search`);
+      const segEl = document.getElementById(`filter-segment`);
+      if (searchEl) searchEl.value = ``;
+      if (segEl) segEl.value = `ALL`;
+      renderDetailsTab(getFilteredCampaigns());
+    }
+
+    function sortTable(key) {
+      if (appState.sortKey === key) {
+        appState.sortDir = appState.sortDir === `asc` ? `desc` : `asc`;
+      } else {
+        appState.sortKey = key;
+        appState.sortDir = (key === `spend` || key === `clicks` || key === `convRate` || key === `conversions` || key === `roi` || key === `engagement`) ? `desc` : `asc`;
+      }
+      renderDetailsTab(getFilteredCampaigns());
+    }
+
+    function selectCampaignRow(id) {
+      appState.selectedCampaignId = appState.selectedCampaignId === id ? null : id;
+      renderDetailsTab(getFilteredCampaigns());
+    }
+
+    function clearSelectedCampaign() {
+      appState.selectedCampaignId = null;
+      renderDetailsTab(getFilteredCampaigns());
+    }
+
+    function renderDetailsTab(globalRows) {
+      const rows = getTableRows(globalRows);
+      const countEl = document.getElementById(`details-count-label`);
+      if (countEl) countEl.textContent = rows.length + ` ` + (rows.length === 1 ? `row` : `rows`) + ` displayed`;
+
+      const emptyEl = document.getElementById(`table-empty-state`);
+      const tableWrap = document.getElementById(`table-container`);
+      const exportBtn = document.getElementById(`csv-export-btn`);
+
+      if (exportBtn) exportBtn.disabled = rows.length === 0;
+
+      if (rows.length === 0 && globalRows.length > 0) {
+        if (emptyEl) emptyEl.hidden = false;
+        if (tableWrap) tableWrap.hidden = true;
+      } else {
+        if (emptyEl) emptyEl.hidden = true;
+        if (tableWrap) tableWrap.hidden = false;
+      }
+
+      document.querySelectorAll(`.sort-indicator`).forEach(function (ind) {
+        const k = ind.getAttribute(`data-sort`);
+        if (k === appState.sortKey) {
+          ind.textContent = appState.sortDir === `asc` ? `▲` : `▼`;
+        } else {
+          ind.textContent = ``;
+        }
+      });
+
+      const tbody = document.getElementById(`campaign-table-body`);
+      if (tbody) {
+        tbody.innerHTML = rows.map(function (c) {
+          const swatchClass = `swatch-` + c.channel.toLowerCase();
+          const selectedClass = appState.selectedCampaignId === c.id ? `is-selected` : ``;
+          const roiClass = c.roi >= 5.0 ? `roi-high` : (c.roi < 2.0 ? `roi-low` : ``);
+          return `
+            <tr class="${selectedClass}" onclick="selectCampaignRow('${escapeHtml(c.id)}')">
+              <td class="mono"><strong>${escapeHtml(c.id)}</strong></td>
+              <td class="mono">${escapeHtml(c.date)}</td>
+              <td>${escapeHtml(c.company)}</td>
+              <td>
+                <span class="channel-swatch ${swatchClass}" aria-hidden="true" style="margin-right: var(--space-xs);"></span>
+                ${escapeHtml(c.channel)}
+              </td>
+              <td class="mono">${escapeHtml(c.audience)}</td>
+              <td>${escapeHtml(c.goal)}</td>
+              <td>${escapeHtml(c.segment)}</td>
+              <td class="num">${fmtCurrency(c.spend, 2)}</td>
+              <td class="num">${fmtInt(c.clicks)}</td>
+              <td class="num">${fmtPercent(c.convRate * 100, 1)}</td>
+              <td class="num">${fmtInt(c.conversions)}</td>
+              <td class="num ${roiClass}">${fmtRoi(c.roi, 1)}</td>
+              <td class="num">${c.engagement}</td>
+            </tr>
+          `;
+        }).join(``);
+      }
+
+      renderInspector(rows);
+    }
+
+    function renderInspector(rows) {
+      const strip = document.getElementById(`campaign-inspector`);
+      const title = document.getElementById(`inspector-title`);
+      const grid = document.getElementById(`inspector-grid`);
+      if (!strip || !title || !grid) return;
+
+      const selected = rows.find(function (c) { return c.id === appState.selectedCampaignId; });
+      if (!selected) {
+        strip.hidden = true;
+        return;
+      }
+
+      const cpa = selected.conversions > 0 ? selected.spend / selected.conversions : 0;
+      strip.hidden = false;
+      title.textContent = selected.id + ` — ` + selected.company + ` (` + selected.channel + ` · ` + selected.goal + `)`;
+      grid.innerHTML = `
+        <div><span class="label">Location</span><div class="mono">${escapeHtml(selected.location)}</div></div>
+        <div><span class="label">Duration</span><div class="mono">${selected.duration} Days</div></div>
+        <div><span class="label">Impressions</span><div class="mono">${fmtInt(selected.impressions)}</div></div>
+        <div><span class="label">CTR</span><div class="mono">${fmtPercent(selected.ctr, 2)}</div></div>
+        <div><span class="label">Est. CPA</span><div class="mono">${fmtCurrency(cpa, 2)}</div></div>
+        <div><span class="label">Language</span><div class="mono">${escapeHtml(selected.language)}</div></div>
+      `;
+    }
+
+    function exportFilteredCSV() {
+      const rows = getTableRows(getFilteredCampaigns());
+      const msgEl = document.getElementById(`csv-feedback`);
+      if (!rows.length) {
+        if (msgEl) msgEl.textContent = `No rows available to export under current filters.`;
+        return;
+      }
+
+      const headers = [
+        `Campaign_ID`, `Date`, `Company`, `Channel_Used`, `Target_Audience`,
+        `Campaign_Goal`, `Customer_Segment`, `Location`, `Language`, `Duration_Days`,
+        `Acquisition_Cost_USD`, `Clicks`, `Impressions`, `CTR_Pct`,
+        `Conversion_Rate`, `Est_Conversions`, `ROI`, `Engagement_Score`
+      ];
+
+      const csvEscape = function (v) {
+        const s = String(v);
+        if (s.indexOf(`,`) !== -1 || s.indexOf(`"`) !== -1 || s.indexOf(`\n`) !== -1) {
+          return `"` + s.replace(/"/g, `""`) + `"`;
+        }
+        return s;
+      };
+
+      const lines = [headers.join(`,`)];
+      rows.forEach(function (c) {
+        lines.push([
+          c.id, c.date, c.company, c.channel, c.audience,
+          c.goal, c.segment, c.location, c.language, c.duration,
+          c.spend.toFixed(2), c.clicks, c.impressions, c.ctr.toFixed(2),
+          c.convRate.toFixed(2), c.conversions, c.roi.toFixed(1), c.engagement
+        ].map(csvEscape).join(`,`));
+      });
+
+      const csvContent = lines.join(`\n`);
+      const filename = `ad_campaigns_filtered_` + rows.length + `_rows.csv`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement(`a`);
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      if (msgEl) {
+        msgEl.textContent = `Exported ` + rows.length + ` campaigns to ` + filename + `.`;
+      }
+    }
+
+    function setTimeGranularity(gran) {
+      appState.timeGranularity = gran;
+      document.querySelectorAll(`[data-gran]`).forEach(function (btn) {
+        btn.classList.toggle(`is-active`, btn.getAttribute(`data-gran`) === gran);
+      });
+      renderTimeSeriesTab(getFilteredCampaigns());
+      persistState();
+    }
+
+    function setTimeSeriesMode(mode) {
+      appState.timeSeriesMode = mode;
+      document.querySelectorAll(`[data-series]`).forEach(function (btn) {
+        btn.classList.toggle(`is-active`, btn.getAttribute(`data-series`) === mode);
+      });
+      renderTimeSeriesTab(getFilteredCampaigns());
+      persistState();
+    }
+
+    function getBucketKey(dateStr, gran) {
+      if (gran === `monthly`) {
+        return dateStr.slice(0, 7);
+      }
+      const d = new Date(dateStr + `T00:00:00`);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      const monday = new Date(d.setDate(diff));
+      const yyyy = monday.getFullYear();
+      const mm = String(monday.getMonth() + 1).padStart(2, `0`);
+      const dd = String(monday.getDate()).padStart(2, `0`);
+      return yyyy + `-` + mm + `-` + dd;
+    }
+
+    function formatBucketLabel(key, gran) {
+      const months = [`Jan`, `Feb`, `Mar`, `Apr`, `May`, `Jun`, `Jul`, `Aug`, `Sep`, `Oct`, `Nov`, `Dec`];
+      if (gran === `monthly`) {
+        const parts = key.split(`-`);
+        const mIdx = parseInt(parts[1], 10) - 1;
+        return (months[mIdx] || key) + ` ` + parts[0];
+      }
+      const p = key.split(`-`);
+      const m = months[parseInt(p[1], 10) - 1] || p[1];
+      return m + ` ` + parseInt(p[2], 10);
+    }
+
+    function renderTimeSeriesTab(rows) {
+      const gran = appState.timeGranularity;
+      const mode = appState.timeSeriesMode;
+      const bucketMap = {};
+
+      rows.forEach(function (c) {
+        const k = getBucketKey(c.date, gran);
+        if (!bucketMap[k]) bucketMap[k] = [];
+        bucketMap[k].push(c);
+      });
+
+      const keys = Object.keys(bucketMap).sort();
+      const labels = keys.map(function (k) { return formatBucketLabel(k, gran); });
+
+      const summaryEl = document.getElementById(`ts-summary-strip`);
+      if (summaryEl) {
+        const periodStats = keys.map(function (k) {
+          return { key: k, label: formatBucketLabel(k, gran), stats: computeStats(bucketMap[k]) };
+        });
+        if (periodStats.length) {
+          const peakSpend = periodStats.reduce(function (a, b) { return b.stats.totalSpend > a.stats.totalSpend ? b : a; });
+          const peakConv = periodStats.reduce(function (a, b) { return b.stats.totalConversions > a.stats.totalConversions ? b : a; });
+          const bestRoi = periodStats.reduce(function (a, b) { return b.stats.avgRoi > a.stats.avgRoi ? b : a; });
+          const first = periodStats[0];
+          const last = periodStats[periodStats.length - 1];
+          const roiDelta = last.stats.avgRoi - first.stats.avgRoi;
+          const deltaSign = roiDelta >= 0 ? `+` : ``;
+
+          summaryEl.innerHTML = `
+            <div class="kpi-tile">
+              <span class="label">Peak Spend Period</span>
+              <div class="kpi-value" style="font-size: 1.5rem;">${escapeHtml(peakSpend.label)}</div>
+              <span class="kpi-sub">${fmtCurrency(peakSpend.stats.totalSpend, 0)} across ${peakSpend.stats.count} camps.</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="label">Peak Conversions</span>
+              <div class="kpi-value" style="font-size: 1.5rem;">${escapeHtml(peakConv.label)}</div>
+              <span class="kpi-sub">${fmtInt(peakConv.stats.totalConversions)} est. conversions</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="label">Highest Avg ROI</span>
+              <div class="kpi-value" style="font-size: 1.5rem;">${escapeHtml(bestRoi.label)}</div>
+              <span class="kpi-sub">${fmtRoi(bestRoi.stats.avgRoi, 2)} mean ROI</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="label">ROI Span Shift</span>
+              <div class="kpi-value" style="font-size: 1.5rem;">${deltaSign}${roiDelta.toFixed(2)}x</div>
+              <span class="kpi-sub">${escapeHtml(first.label)} (${fmtRoi(first.stats.avgRoi, 2)}) → ${escapeHtml(last.label)} (${fmtRoi(last.stats.avgRoi, 2)})</span>
+            </div>
+          `;
+        } else {
+          summaryEl.innerHTML = ``;
+        }
+      }
+
+      const buildSeriesDatasets = function (metricKey, overallLabel, overallColorToken) {
+        if (mode === `overall`) {
+          const col = getThemeToken(overallColorToken);
+          return [{
+            label: overallLabel,
+            data: keys.map(function (k) {
+              const st = computeStats(bucketMap[k]);
+              return st[metricKey];
+            }),
+            borderColor: col,
+            backgroundColor: hexToRgba(col, 0.1),
+            borderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            tension: 0.15,
+            fill: false
+          }];
+        }
+
+        const activeChannels = CHANNELS.filter(function (ch) {
+          return appState.channels.indexOf(ch) !== -1;
+        });
+
+        return activeChannels.map(function (ch) {
+          const col = getChannelColor(ch);
+          return {
+            label: ch,
+            data: keys.map(function (k) {
+              const sub = bucketMap[k].filter(function (c) { return c.channel === ch; });
+              if (!sub.length) return null;
+              return computeStats(sub)[metricKey];
+            }),
+            borderColor: col,
+            backgroundColor: col,
+            borderWidth: 2,
+            pointRadius: 3.5,
+            spanGaps: true,
+            tension: 0.15,
+            fill: false
+          };
+        });
+      };
+
+      renderLineChart(`tsSpend`, `chart-ts-spend`, labels,
+        buildSeriesDatasets(`totalSpend`, `Total Spend ($)`, `--data-1`),
+        function (v) { return fmtCurrency(v, 0); }
+      );
+      renderLineChart(`tsClicks`, `chart-ts-clicks`, labels,
+        buildSeriesDatasets(`totalClicks`, `Total Clicks`, `--data-2`),
+        function (v) { return fmtInt(v); }
+      );
+      renderLineChart(`tsConversions`, `chart-ts-conversions`, labels,
+        buildSeriesDatasets(`totalConversions`, `Est. Conversions`, `--data-3`),
+        function (v) { return fmtInt(v); }
+      );
+      renderLineChart(`tsRoi`, `chart-ts-roi`, labels,
+        buildSeriesDatasets(`avgRoi`, `Average ROI (x)`, `--data-4`),
+        function (v) { return fmtRoi(v, 2); }
+      );
+    }
+
+    function renderLineChart(chartKey, canvasId, labels, datasets, valueFmt) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      if (charts[chartKey]) {
+        charts[chartKey].destroy();
+        charts[chartKey] = null;
+      }
+
+      const t = buildChartFontDefaults();
+      charts[chartKey] = new Chart(canvas, {
+        type: `line`,
+        data: {
+          labels: labels,
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 220 },
+          interaction: { mode: `index`, intersect: false },
+          plugins: {
+            legend: {
+              position: `top`,
+              align: `start`,
+              labels: { boxWidth: 10, boxHeight: 10, color: t.inkColor, font: t.labelFont }
+            },
+            tooltip: Object.assign(buildTooltipConfig(), {
+              callbacks: {
+                label: function (ctx) {
+                  if (ctx.parsed.y === null || typeof ctx.parsed.y === `undefined`) return null;
+                  return ctx.dataset.label + `: ` + valueFmt(ctx.parsed.y);
+                }
+              }
+            })
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: t.mutedColor, font: t.labelFont }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: t.gridColor },
+              ticks: {
+                color: t.mutedColor,
+                font: t.labelFont,
+                callback: function (v) { return valueFmt(v); }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderDashboard() {
+      const filtered = getFilteredCampaigns();
+      const badge = document.getElementById(`header-match-badge`);
+      if (badge) {
+        badge.textContent = filtered.length + ` of ` + CAMPAIGNS.length + ` campaigns`;
+      }
+      updateMobileFilterButtonText(filtered.length);
+
+      const globalEmpty = document.getElementById(`global-empty-state`);
+      const activePanel = document.getElementById(`tab-` + appState.activeTab);
+
+      if (filtered.length === 0) {
+        const reasonEl = document.getElementById(`global-empty-reason`);
+        if (reasonEl) {
+          const reasons = [];
+          if (appState.dateStart && appState.dateEnd && appState.dateStart > appState.dateEnd) {
+            reasons.push(`start date (` + appState.dateStart + `) is after end date (` + appState.dateEnd + `)`);
+          }
+          if (!appState.channels.length) reasons.push(`no advertising channels are selected`);
+          if (!appState.audiences.length) reasons.push(`no target audience cohorts are selected`);
+          if (!appState.goals.length) reasons.push(`no campaign goals are selected`);
+          reasonEl.textContent = reasons.length
+            ? `0 of 60 campaigns match because ` + reasons.join(` and `) + `. Adjust those filters or reset to view all campaigns.`
+            : `No campaigns match the combined date range (` + appState.dateStart + ` to ` + appState.dateEnd + `) and segment selections. Widen your date span or re-enable filter options.`;
+        }
+        if (globalEmpty) globalEmpty.hidden = false;
+        [`overview`, `platform`, `details`, `timeseries`].forEach(function (t) {
+          const p = document.getElementById(`tab-` + t);
+          if (p) p.style.display = `none`;
+        });
+        return;
+      } else {
+        if (globalEmpty) globalEmpty.hidden = true;
+        [`overview`, `platform`, `details`, `timeseries`].forEach(function (t) {
+          const p = document.getElementById(`tab-` + t);
+          if (p) p.style.display = ``;
+        });
+      }
+
+      if (appState.activeTab === `overview`) renderOverviewTab(filtered);
+      if (appState.activeTab === `platform`) renderPlatformTab(filtered);
+      if (appState.activeTab === `details`) renderDetailsTab(filtered);
+      if (appState.activeTab === `timeseries`) renderTimeSeriesTab(filtered);
+    }
+
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          activeTab: appState.activeTab,
+          dateStart: appState.dateStart,
+          dateEnd: appState.dateEnd,
+          channels: appState.channels,
+          audiences: appState.audiences,
+          goals: appState.goals,
+          platformBarMetric: appState.platformBarMetric,
+          timeGranularity: appState.timeGranularity,
+          timeSeriesMode: appState.timeSeriesMode
+        });
+      } catch (e) {
+        // Ignore persistence errors in non-host environments
+      }
+    }
+
+    async function restoreState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== `function`) return;
+      try {
+        const saved = await window.notebookAppApi.getAppState();
+        if (!saved || typeof saved !== `object`) return;
+        if (saved.activeTab) appState.activeTab = saved.activeTab;
+        if (saved.dateStart) appState.dateStart = saved.dateStart;
+        if (saved.dateEnd) appState.dateEnd = saved.dateEnd;
+        if (Array.isArray(saved.channels)) appState.channels = saved.channels;
+        if (Array.isArray(saved.audiences)) appState.audiences = saved.audiences;
+        if (Array.isArray(saved.goals)) appState.goals = saved.goals;
+        if (saved.platformBarMetric) appState.platformBarMetric = saved.platformBarMetric;
+        if (saved.timeGranularity) appState.timeGranularity = saved.timeGranularity;
+        if (saved.timeSeriesMode) appState.timeSeriesMode = saved.timeSeriesMode;
+      } catch (e) {
+        // Ignore if unavailable
+      }
+    }
+
+    async function initApp() {
+      await restoreState();
+      buildFilterUI();
+
+      if (window.innerWidth <= 960) {
+        const sidebar = document.getElementById(`filter-sidebar`);
+        if (sidebar) sidebar.classList.add(`is-collapsed`);
+      }
+
+      document.querySelectorAll(`[data-metric]`).forEach(function (btn) {
+        btn.classList.toggle(`is-active`, btn.getAttribute(`data-metric`) === appState.platformBarMetric);
+      });
+      document.querySelectorAll(`[data-gran]`).forEach(function (btn) {
+        btn.classList.toggle(`is-active`, btn.getAttribute(`data-gran`) === appState.timeGranularity);
+      });
+      document.querySelectorAll(`[data-series]`).forEach(function (btn) {
+        btn.classList.toggle(`is-active`, btn.getAttribute(`data-series`) === appState.timeSeriesMode);
+      });
+
+      switchTab(appState.activeTab);
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
